@@ -1,6 +1,7 @@
 package com.filestack.internal;
 
 import com.filestack.Config;
+import com.filestack.Sources;
 import com.filestack.StorageOptions;
 import com.google.gson.JsonObject;
 
@@ -21,8 +22,10 @@ public class CloudServiceUtil {
   private static final String KEY_PATH = "path";
   private static final String KEY_NEXT = "next";
   private static final String KEY_STORE = "store";
+  private static final String KEY_GOOGLE_DRIVE_PICKER_UI = "google_drive_picker_ui";
 
   private static final String VALUE_FLOW_MOBILE = "mobile";
+  private static final String VALUE_FILESTACK_UI = "filestack";
 
 
   /**
@@ -72,6 +75,12 @@ public class CloudServiceUtil {
 
     if (next != null) {
       json.addProperty(KEY_NEXT, next);
+    }
+
+    // Mobile has no Google Picker, so ask the API for the Filestack UI mode: it requests
+    // drive.readonly and returns folder contents instead of an empty list.
+    if (Sources.GOOGLE_DRIVE.equals(cloud)) {
+      json.addProperty(KEY_GOOGLE_DRIVE_PICKER_UI, VALUE_FILESTACK_UI);
     }
 
     base.getAsJsonObject(KEY_CLOUDS).add(cloud, json);

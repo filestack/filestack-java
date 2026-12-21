@@ -1,6 +1,7 @@
 package com.filestack.internal;
 
 import com.filestack.Config;
+import com.filestack.Sources;
 import com.filestack.StorageOptions;
 import com.google.gson.JsonObject;
 import org.junit.Test;
@@ -42,6 +43,27 @@ public class TestCloudServiceUtil {
     JsonObject cloud = json.getAsJsonObject("clouds").getAsJsonObject("f");
     assertEquals("g", cloud.get("path").getAsString());
     assertEquals("h", cloud.get("next").getAsString());
+  }
+
+  @Test
+  public void testAddCloudJsonGoogleDriveUsesFilestackUi() {
+    JsonObject json = CloudServiceUtil.buildBaseJson(new Config("a", "b"), "e");
+
+    CloudServiceUtil.addCloudJson(json, Sources.GOOGLE_DRIVE, "/", null);
+
+    JsonObject cloud = json.getAsJsonObject("clouds").getAsJsonObject(Sources.GOOGLE_DRIVE);
+    assertEquals("filestack", cloud.get("google_drive_picker_ui").getAsString());
+    assertEquals("/", cloud.get("path").getAsString());
+  }
+
+  @Test
+  public void testAddCloudJsonOtherCloudsHaveNoPickerUi() {
+    JsonObject json = CloudServiceUtil.buildBaseJson(new Config("a", "b"), "e");
+
+    CloudServiceUtil.addCloudJson(json, Sources.DROPBOX, "/", null);
+
+    JsonObject cloud = json.getAsJsonObject("clouds").getAsJsonObject(Sources.DROPBOX);
+    assertFalse(cloud.has("google_drive_picker_ui"));
   }
 
   @Test
